@@ -105,10 +105,27 @@
                         <i class="fas fa-plus mr-2"></i>Create Quiz
                     </button>
                 </nav>
-                <div class="md:hidden">
-                    <button onclick="toggleMobileMenu()" class="text-gray-700">
-                        <i class="fas fa-bars text-xl"></i>
+                <div class="flex items-center space-x-4">
+                    <!-- User Info -->
+                    <div id="user-info" class="hidden md:flex items-center space-x-3">
+                        <div class="text-right">
+                            <p class="text-sm font-semibold text-gray-800" id="user-email">user@example.com</p>
+                            <p class="text-xs text-gray-500">Signed in</p>
+                        </div>
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-bold" id="user-avatar">U</span>
+                        </div>
+                    </div>
+                    <!-- Sign Out Button -->
+                    <button onclick="signOut()" class="hidden md:block px-4 py-2 text-sm font-medium text-gray-700 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Sign Out
                     </button>
+                    <!-- Mobile Menu Toggle -->
+                    <div class="md:hidden">
+                        <button onclick="toggleMobileMenu()" class="text-gray-700">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
             
@@ -372,6 +389,33 @@
     </div>
 
     <script>
+        // Authentication check - must be first
+        function checkAuthentication() {
+            const userData = localStorage.getItem('smartstudy-user');
+            if (!userData) {
+                window.location.href = "registration.html";
+                return false;
+            }
+            
+            try {
+                const user = JSON.parse(userData);
+                // Display user info in header
+                displayUserInfo(user);
+                return true;
+            } catch (error) {
+                console.error('Invalid user data:', error);
+                localStorage.removeItem('smartstudy-user');
+                window.location.href = "registration.html";
+                return false;
+            }
+        }
+
+        // Check authentication immediately
+        if (!checkAuthentication()) {
+            // Stop script execution if not authenticated
+            throw new Error('Authentication required');
+        }
+
         // Global variables
         let notes = JSON.parse(localStorage.getItem('smartstudy-notes')) || [];
         let quizzes = JSON.parse(localStorage.getItem('smartstudy-quizzes')) || [];
@@ -918,6 +962,34 @@
 
         function retakeQuiz() {
             startQuiz(currentQuiz.id);
+        }
+
+        // Authentication functions
+        function displayUserInfo(user) {
+            const userEmail = document.getElementById('user-email');
+            const userAvatar = document.getElementById('user-avatar');
+            const userInfo = document.getElementById('user-info');
+            
+            if (userEmail && userAvatar && userInfo) {
+                userEmail.textContent = user.email;
+                userAvatar.textContent = user.email.charAt(0).toUpperCase();
+                userInfo.classList.remove('hidden');
+            }
+        }
+
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                // Clear user session
+                localStorage.removeItem('smartstudy-user');
+                
+                // Optionally clear user-specific data (uncomment if needed)
+                // localStorage.removeItem('smartstudy-notes');
+                // localStorage.removeItem('smartstudy-quizzes');
+                // localStorage.removeItem('smartstudy-results');
+                
+                // Redirect to sign-in page
+                window.location.href = "registration.html";
+            }
         }
 
         // Initialize with a sample question when creating quiz
